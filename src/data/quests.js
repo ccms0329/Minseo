@@ -34,7 +34,7 @@ export const quests = [
     description: '오늘의 여정이 시작되는 곳이야. 출구 앞에 서면 첫 번째 선물이 열려.',
     gift: {
       title: '첫 번째 선물',
-      description: '여기에 선물 설명을 적어 주세요.',
+      description: '도라에몽???',
       emoji: '🎁',
       image: 'gifts/1.png',
     },
@@ -53,7 +53,7 @@ export const quests = [
     description: '모험가에게는 밥심이 필요해. 식당 앞에 도착하면 두 번째 선물이 열려.',
     gift: {
       title: '두 번째 선물',
-      description: '여기에 선물 설명을 적어 주세요.',
+      description: '데스노트???',
       emoji: '🍲',
       image: 'gifts/2.png',
     },
@@ -72,7 +72,7 @@ export const quests = [
     description: '건물 아래에 숨겨진 장소야. 타워에 도착하면 세 번째 선물이 열려.',
     gift: {
       title: '세 번째 선물',
-      description: '여기에 선물 설명을 적어 주세요.',
+      description: '사진을 보고 맞추지 못하면 선물은 취소됩니다.',
       emoji: '🎮',
       image: 'gifts/3.jpg',
     },
