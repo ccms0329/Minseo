@@ -91,7 +91,7 @@ export const quests = [
     description: '한 판 승부의 시간! 카페 앞에 도착하면 네 번째 선물이 열려.',
     gift: {
       title: '네 번째 선물',
-      description: '여기에 선물 설명을 적어 주세요.',
+      description: '데스노트???',
       emoji: '🎲',
       image: 'gifts/4.png',
     },
@@ -110,7 +110,7 @@ export const quests = [
     description: '생일에는 맛있는 밥상이지. 식당 앞에 도착하면 다섯 번째 선물이 열려.',
     gift: {
       title: '다섯 번째 선물',
-      description: '여기에 선물 설명을 적어 주세요.',
+      description: '도라에몽???',
       emoji: '🍚',
       image: 'gifts/5.png',
     },
@@ -129,7 +129,7 @@ export const quests = [
     description: '여정의 마지막 장소야. 카페에 도착하면 마지막 선물이 열려.',
     gift: {
       title: '마지막 선물',
-      description: '여기에 선물 설명을 적어 주세요.',
+      description: '타조에게 필요한 것',
       emoji: '☕',
       image: 'gifts/6.png',
     },
