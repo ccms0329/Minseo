@@ -79,15 +79,15 @@ export const quests = [
   },
   {
     id: 'q4',
-    place: '히어로보드게임카페',
+    place: '히어로보드게임카페 홍대2호점',
     short: '히어로보드게임', // 지도 이름표
     landmark: 'dice', // 지도 건물 모양: station, soup, tower, dice, hanok, cafe
-    address: '서울 마포구 와우산로21길 31-10 2층',
-    lat: 37.552096,
-    lng: 126.921846,
+    address: '서울 마포구 홍익로6길 15',
+    lat: 37.555349,
+    lng: 126.922703,
     coordsVerified: true,
     radius: DEFAULT_RADIUS_M,
-    hint: '주사위와 카드가 기다리는 2층. 오늘의 영웅은 누구일까?',
+    hint: '주사위와 카드가 기다리는 곳. 오늘의 영웅은 누구일까?',
     description: '한 판 승부의 시간! 카페 앞에 도착하면 네 번째 선물이 열려.',
     gift: {
       title: '네 번째 선물',
