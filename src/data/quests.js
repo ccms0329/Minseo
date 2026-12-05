@@ -98,15 +98,15 @@ export const quests = [
   },
   {
     id: 'q5',
-    place: '들풀한상',
-    short: '들풀한상', // 지도 이름표
+    place: '고봉당 홍대점',
+    short: '고봉당', // 지도 이름표
     landmark: 'hanok', // 지도 건물 모양: station, soup, tower, dice, hanok, cafe
-    address: '서울 마포구 동교로 156-5',
-    lat: 37.555509,
-    lng: 126.919817,
+    address: '서울 마포구 어울마당로 132-1',
+    lat: 37.555804,
+    lng: 126.924804,
     coordsVerified: true,
     radius: DEFAULT_RADIUS_M,
-    hint: '들풀 향이 가득한 한 상 차림이 기다리고 있어.',
+    hint: '밥을 고봉으로 꾹꾹 눌러 담아 주는 집이 기다리고 있어.',
     description: '생일에는 맛있는 밥상이지. 식당 앞에 도착하면 다섯 번째 선물이 열려.',
     gift: {
       title: '다섯 번째 선물',
