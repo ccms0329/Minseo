@@ -2,10 +2,10 @@
 Rendezvous (랑데뷰) 접이식 벤치 - Blender 모델 생성 스크립트
 
 설계 기준
-  - 크기 : 3500(W) x 900(H) x 350(D) mm
+  - 크기 : 3086(W) x 900(H) x 350(D) mm (디스플레이 모듈 제거로 원안 3500에서 축소)
   - 소재 : Steel(프레임/백패널), Plastic(좌판), Seat hinge bracket
   - 좌판은 뒤쪽 힌지를 축으로 위로 접혀 보행 공간을 확보한다.
-  - 좌판 사이 LED 라인, 우측 끝에 날씨 디스플레이(강수량/미세먼지/기온/시간)
+  - 좌판 사이 LED 라인
 
 사용법
   1) Blender > Scripting 탭에서 이 파일을 열고 Run Script
@@ -30,22 +30,22 @@ from mathutils import Matrix, Vector
 # ---------------------------------------------------------------------------
 MM = 0.001
 
-WIDTH = 3500 * MM          # 전체 길이
+WIDTH = 3086 * MM          # 전체 길이 (원안 3500 - 디스플레이 칸 414 제거)
 HEIGHT = 900 * MM          # 전체 높이
 DEPTH = 350 * MM           # 전체 깊이 (좌판 펼침 기준)
 
 FRAME_W = 60 * MM          # 프레임 각관 정면 폭
 FRAME_D = 60 * MM          # 프레임 각관 깊이
-CORNER_R = 140 * MM        # 프레임 모서리 라운드 반경
+CORNER_R = 100 * MM        # 프레임 모서리 라운드 반경
 
 BACK_T = 20 * MM           # 백패널 두께
 SEAT_H = 580 * MM          # 좌판 상면 높이 (펼친 상태)
-SEAT_D = 290 * MM          # 좌판 깊이 (접으면 이 길이만큼 위로 올라감)
+SEAT_D = 250 * MM          # 좌판 깊이 (접으면 이 길이만큼 위로 올라감)
 SEAT_T = 28 * MM           # 좌판 두께
 LED_W = 14 * MM            # 좌판 사이 LED 라인 폭
+END_GAP = 40 * MM          # 양 끝 좌판과 프레임 사이 여유 (접힌 좌판이 둥근 모서리에 닿지 않게)
 
 N_SEATS = 11               # 좌판 개수
-DISPLAY_BAY = 400 * MM     # 우측 디스플레이 모듈 폭 (0 이면 디스플레이 없음)
 
 # 좌판 상태: True = 펼침(앉음), False = 접힘. 길이가 모자라면 접힘으로 처리.
 SEAT_STATES = [False, False, False, False, False, False, False, True, False, False, False]
@@ -192,23 +192,6 @@ def sweep_frame(name, path_xz, y, prof_w, prof_d, material, coll):
     return obj
 
 
-def add_text(name, body, size, location, material, coll, align="CENTER", parent=None):
-    curve = bpy.data.curves.new(name, "FONT")
-    curve.body = body
-    curve.size = size
-    curve.align_x = align
-    curve.align_y = "CENTER"
-    curve.extrude = 0.3 * MM
-    obj = bpy.data.objects.new(name, curve)
-    coll.objects.link(obj)
-    obj.location = location
-    obj.rotation_euler = (math.radians(90), 0, 0)  # 정면(-Y)을 향하도록
-    obj.data.materials.append(material)
-    if parent is not None:
-        obj.parent = parent
-    return obj
-
-
 # ---------------------------------------------------------------------------
 # 벤치 생성
 # ---------------------------------------------------------------------------
@@ -222,19 +205,6 @@ def build_bench():
     m_bracket = make_material("Steel_Bracket", (0.6, 0.62, 0.64), metallic=1.0, roughness=0.25)
     m_led = make_material("LED_Warm", (1.0, 0.85, 0.5), roughness=0.4,
                           emission=(1.0, 0.78, 0.4), emission_strength=12.0)
-    m_screen_bg = make_material("Display_Housing", (0.88, 0.89, 0.9), metallic=0.3, roughness=0.25)
-    m_tile = make_material("Display_Tile", (0.92, 0.93, 0.94), roughness=0.3,
-                           emission=(0.92, 0.94, 0.97), emission_strength=0.35)
-    m_heater = make_material("Display_Heater", (1.0, 0.45, 0.1), roughness=0.4,
-                             emission=(1.0, 0.45, 0.12), emission_strength=8.0)
-    m_txt_blue = make_material("Text_Blue", (0.05, 0.3, 0.9),
-                               emission=(0.02, 0.25, 1.0), emission_strength=0.8)
-    m_txt_yellow = make_material("Text_Yellow", (0.9, 0.7, 0.05),
-                                 emission=(0.95, 0.65, 0.0), emission_strength=0.8)
-    m_txt_orange = make_material("Text_Orange", (0.95, 0.5, 0.05),
-                                 emission=(1.0, 0.4, 0.0), emission_strength=0.8)
-    m_txt_navy = make_material("Text_Navy", (0.05, 0.12, 0.4),
-                               emission=(0.03, 0.1, 0.45), emission_strength=0.6)
 
     # --- 좌표 기준 ---------------------------------------------------------
     # 프레임 정면 = 백패널 정면. 좌판은 그 앞(-Y)으로 SEAT_D 만큼 나온다.
@@ -265,13 +235,12 @@ def build_bench():
             (sx * (WIDTH / 2 - FRAME_W / 2), frame_y, 4 * MM), m_steel, coll, bevel=2 * MM)
 
     # --- 3. 좌판 배치 계산 -------------------------------------------------
-    seat_zone_x1 = inner_x1 - (DISPLAY_BAY + LED_W if DISPLAY_BAY > 0 else 0)
-    seat_zone_w = seat_zone_x1 - inner_x0
-    seat_w = (seat_zone_w - (N_SEATS + 1) * LED_W) / N_SEATS
+    seat_zone_w = inner_x1 - inner_x0
+    seat_w = (seat_zone_w - 2 * END_GAP - (N_SEATS - 1) * LED_W) / N_SEATS
 
     seat_coll = get_collection("Rendezvous_Seats")
     for i in range(N_SEATS):
-        x_l = inner_x0 + LED_W + i * (seat_w + LED_W)
+        x_l = inner_x0 + END_GAP + i * (seat_w + LED_W)
         cx = x_l + seat_w / 2
 
         # 힌지 엠프티 (좌판 회전축: 좌판 뒤쪽 윗 모서리)
@@ -327,57 +296,9 @@ def build_bench():
     led_z0 = SEAT_H
     led_h = SEAT_D
     for i in range(N_SEATS + 1):
-        x = inner_x0 + LED_W / 2 + i * (seat_w + LED_W)
+        x = inner_x0 + END_GAP - LED_W / 2 + i * (seat_w + LED_W)
         box(f"LED_{i:02d}", (LED_W * 0.7, 6 * MM, led_h),
             (x, back_front_y - 3 * MM, led_z0 + led_h / 2), m_led, led_coll)
-
-    # --- 5. 날씨 디스플레이 모듈 (우측) ------------------------------------
-    if DISPLAY_BAY > 0:
-        disp_coll = get_collection("Rendezvous_Display")
-        dx0 = seat_zone_x1 + LED_W
-        dw = inner_x1 - dx0 - 10 * MM
-        dcx = dx0 + dw / 2
-        d_top = HEIGHT - FRAME_W - 15 * MM
-        d_bot = SEAT_H - SEAT_T - 60 * MM
-        dh = d_top - d_bot
-        face_y = back_front_y - 30 * MM
-
-        box("Display_Housing", (dw, 30 * MM, dh), (dcx, back_front_y - 15 * MM, d_bot + dh / 2),
-            m_screen_bg, disp_coll, bevel=8 * MM)
-
-        pad = 14 * MM
-        # 상단: 히터(주황) + 강수량 타일
-        top_h = dh * 0.56
-        top_z = d_top - pad - top_h / 2 + 6 * MM
-        heater_w = 28 * MM
-        box("Display_Heater", (heater_w, 4 * MM, top_h - 30 * MM),
-            (dx0 + pad + heater_w / 2 + 10 * MM, face_y, top_z), m_heater, disp_coll)
-        rain_x0 = dx0 + pad + heater_w + 30 * MM
-        rain_w = dx0 + dw - pad - rain_x0
-        rain_cx = rain_x0 + rain_w / 2
-        box("Tile_Rain", (rain_w, 4 * MM, top_h - 10 * MM), (rain_cx, face_y, top_z),
-            m_tile, disp_coll, bevel=6 * MM)
-        add_text("Txt_Rain", "40", 110 * MM, (rain_cx, face_y - 3 * MM, top_z + 15 * MM),
-                 m_txt_blue, disp_coll)
-        add_text("Txt_RainUnit", "mm", 45 * MM, (rain_cx, face_y - 3 * MM, top_z - 60 * MM),
-                 m_txt_blue, disp_coll)
-
-        # 하단: 미세먼지 / 기온 / 시간 타일
-        bot_h = dh - top_h - 4 * pad
-        bot_z = d_bot + pad + bot_h / 2
-        tw = (dw - 4 * pad) / 3
-        tiles = [
-            ("Dust", "43", "ug/m3", m_txt_yellow),
-            ("Temp", "22", "°C", m_txt_orange),
-            ("Time", "8:40", "PM", m_txt_navy),
-        ]
-        for k, (key, big, small, mat) in enumerate(tiles):
-            tx = dx0 + pad + tw / 2 + k * (tw + pad)
-            box(f"Tile_{key}", (tw, 4 * MM, bot_h), (tx, face_y, bot_z), m_tile, disp_coll, bevel=5 * MM)
-            add_text(f"Txt_{key}", big, (34 if len(big) > 2 else 48) * MM,
-                     (tx, face_y - 3 * MM, bot_z + 8 * MM), mat, disp_coll)
-            add_text(f"Txt_{key}_unit", small, 14 * MM,
-                     (tx, face_y - 3 * MM, bot_z - 28 * MM), mat, disp_coll)
 
     return coll
 
