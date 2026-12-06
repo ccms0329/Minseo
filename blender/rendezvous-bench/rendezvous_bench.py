@@ -5,7 +5,7 @@ Rendezvous (랑데뷰) 접이식 벤치 - Blender 모델 생성 스크립트
   - 크기 : 3086(W) x 900(H) x 350(D) mm (디스플레이 모듈 제거로 원안 3500에서 축소)
   - 소재 : Steel(프레임/백패널), Plastic(좌판), Seat hinge bracket
   - 좌판은 뒤쪽 힌지를 축으로 위로 접혀 보행 공간을 확보한다.
-  - 좌판 사이 LED 라인
+  - 좌판 양쪽 옆면 LED 라인 (좌판과 함께 접힘)
 
 사용법
   1) Blender > Scripting 탭에서 이 파일을 열고 Run Script
@@ -42,7 +42,8 @@ BACK_T = 20 * MM           # 백패널 두께
 SEAT_H = 580 * MM          # 좌판 상면 높이 (펼친 상태)
 SEAT_D = 250 * MM          # 좌판 깊이 (접으면 이 길이만큼 위로 올라감)
 SEAT_T = 28 * MM           # 좌판 두께
-LED_W = 14 * MM            # 좌판 사이 LED 라인 폭
+LED_W = 14 * MM            # 좌판 사이 간격
+LED_T = 3 * MM             # 좌판 옆면 LED 라인 두께
 END_GAP = 40 * MM          # 양 끝 좌판과 프레임 사이 여유 (접힌 좌판이 둥근 모서리에 닿지 않게)
 
 N_SEATS = 11               # 좌판 개수
@@ -269,6 +270,20 @@ def build_bench():
         seat.parent = hinge
         seat.location = (0, 0, 0)
 
+        # LED 라인: 좌판 양쪽 옆면에 붙어 좌판과 함께 접히고 펴진다
+        for side in (-1, 1):
+            bpy.ops.mesh.primitive_cube_add(size=1.0)
+            led = bpy.context.active_object
+            led.name = f"LED_{i + 1:02d}_{'L' if side < 0 else 'R'}"
+            led.scale = (LED_T, SEAT_D - 16 * MM, SEAT_T * 0.45)
+            bpy.ops.object.transform_apply(scale=True)
+            led.data.transform(Matrix.Translation(
+                (side * ((seat_w - 6 * MM) / 2 + LED_T / 2), -SEAT_D / 2, -SEAT_T / 2)))
+            led.data.materials.append(m_led)
+            link(led, seat_coll)
+            led.parent = hinge
+            led.location = (0, 0, 0)
+
         # 힌지 배럴 (고정) - 좌판 뒤쪽 모서리 아래
         bpy.ops.mesh.primitive_cylinder_add(radius=SEAT_T / 2 - 2 * MM, depth=seat_w - 40 * MM,
                                             location=(cx, hinge_y + 4 * MM, SEAT_H - SEAT_T / 2 - 2 * MM),
@@ -290,15 +305,6 @@ def build_bench():
 
         unfolded = SEAT_STATES[i] if i < len(SEAT_STATES) else False
         hinge.rotation_euler = (0 if unfolded else math.radians(-90), 0, 0)
-
-    # --- 4. LED 라인 (좌판 사이 세로 띠) -----------------------------------
-    led_coll = get_collection("Rendezvous_LED")
-    led_z0 = SEAT_H
-    led_h = SEAT_D
-    for i in range(N_SEATS + 1):
-        x = inner_x0 + END_GAP - LED_W / 2 + i * (seat_w + LED_W)
-        box(f"LED_{i:02d}", (LED_W * 0.7, 6 * MM, led_h),
-            (x, back_front_y - 3 * MM, led_z0 + led_h / 2), m_led, led_coll)
 
     return coll
 
