@@ -50,7 +50,7 @@ N_SEATS = 11               # 좌판 개수
 # 좌판 상태: True = 펼침(앉음), False = 접힘. 길이가 모자라면 접힘으로 처리.
 SEAT_STATES = [False, False, False, False, False, False, False, True, False, False, False]
 
-ADD_ENVIRONMENT = True     # 바닥/화단/조명/카메라 추가 여부
+ADD_ENVIRONMENT = True     # 바닥/조명/카메라 추가 여부
 
 
 # ---------------------------------------------------------------------------
@@ -220,13 +220,13 @@ def build_bench():
     inner_x1 = WIDTH / 2 - FRAME_W
     inner_w = inner_x1 - inner_x0
 
-    # --- 2. 백패널 / 하부 레일 / 힌지 레일 --------------------------------
-    panel_top = HEIGHT - FRAME_W - 5 * MM
-    box("BackPanel", (inner_w + 10 * MM, BACK_T, panel_top - 40 * MM),
-        (0, back_front_y + BACK_T / 2, 40 * MM + (panel_top - 40 * MM) / 2), m_back, coll)
-    box("BottomRail", (inner_w, 50 * MM, 40 * MM),
-        (0, back_front_y + 15 * MM, 20 * MM), m_steel, coll, bevel=3 * MM)
+    # --- 2. 백패널 / 힌지 레일 ---------------------------------------------
+    # 백패널은 좌판 영역(힌지 레일 ~ 상단 레일)에만 있고, 좌판 아래는 외곽 프레임만 남긴다.
     rail_h = 40 * MM
+    panel_top = HEIGHT - FRAME_W - 5 * MM
+    panel_bot = SEAT_H - SEAT_T - rail_h
+    box("BackPanel", (inner_w + 10 * MM, BACK_T, panel_top - panel_bot),
+        (0, back_front_y + BACK_T / 2, (panel_top + panel_bot) / 2), m_back, coll)
     box("HingeRail", (inner_w, 30 * MM, rail_h),
         (0, back_front_y - 15 * MM, SEAT_H - SEAT_T - rail_h / 2), m_steel, coll, bevel=3 * MM)
     # 바닥 앵커 플레이트
@@ -304,32 +304,17 @@ def build_bench():
 
 
 # ---------------------------------------------------------------------------
-# 주변 환경 (바닥, 화단, 조명, 카메라)
+# 주변 환경 (바닥, 조명, 카메라)
 # ---------------------------------------------------------------------------
 def build_environment():
     coll = get_collection("Environment")
     m_ground = make_material("Paving_Stone", (0.32, 0.33, 0.35), roughness=0.85)
-    m_planter = make_material("Planter_Concrete", (0.25, 0.26, 0.27), roughness=0.9)
-    m_hedge = make_material("Hedge", (0.06, 0.16, 0.05), roughness=0.95)
 
     bpy.ops.mesh.primitive_plane_add(size=40, location=(0, -2.5, 0))
     ground = bpy.context.active_object
     ground.name = "Ground"
     ground.data.materials.append(m_ground)
     link(ground, coll)
-
-    # 벤치 뒤 화단
-    box("Planter", (WIDTH + 2.0, 0.9, 0.62), (0, 0.48, 0.31), m_planter, coll, bevel=10 * MM)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0, 0.48, 0.62 + 0.3))
-    hedge = bpy.context.active_object
-    hedge.name = "Hedge"
-    hedge.scale = (WIDTH + 1.9, 0.8, 0.6)
-    bpy.ops.object.transform_apply(scale=True)
-    hb = hedge.modifiers.new("Bevel", "BEVEL")
-    hb.width = 0.18
-    hb.segments = 6
-    hedge.data.materials.append(m_hedge)
-    link(hedge, coll)
 
     # 조명
     sun_data = bpy.data.lights.new("Sun", "SUN")
